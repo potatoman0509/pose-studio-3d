@@ -21,6 +21,7 @@ import {
 } from '../data/joints'
 import {
   ASPECT_RATIO_OPTIONS,
+  BODY_BASE_HEIGHT_CM,
   BODY_TYPE_LABELS,
   focalLengthToVerticalFov,
   HAND_PRESETS,
@@ -342,11 +343,36 @@ export function RightSidebar({
                 </select>
               </div>
 
+              <div className="section-heading" style={{ marginTop: 4 }}>
+                <span>サイズ・プロポーション（拡縮ギズモ可）</span>
+                <button
+                  id="btn-reset-mannequin-size"
+                  type="button"
+                  className="mini-icon-btn"
+                  title="サイズをすべて1.0xに戻す"
+                  onClick={() =>
+                    updateMannequin(selectedMannequin.id, {
+                      heightScale: 1,
+                      headScale: 1,
+                      bodyWidthScale: 1,
+                      armLengthScale: 1,
+                      legLengthScale: 1,
+                      handScale: 1,
+                    })
+                  }
+                >
+                  <RotateCcw size={12} />
+                </button>
+              </div>
+
               <StudioSlider
-                label="全体サイズ（身長スケール）"
+                label={`全体サイズ（約${Math.round(
+                  BODY_BASE_HEIGHT_CM[selectedMannequin.bodyType] *
+                    selectedMannequin.heightScale,
+                )}cm）`}
                 value={selectedMannequin.heightScale}
-                min={0.5}
-                max={1.45}
+                min={0.25}
+                max={3.0}
                 step={0.02}
                 unit="x"
                 onStartDrag={beginSliderDrag}
@@ -356,17 +382,93 @@ export function RightSidebar({
                 }
               />
 
+              <div className="grid-4">
+                {[
+                  { label: '0.6x', val: 0.6 },
+                  { label: '0.85x', val: 0.85 },
+                  { label: '1.0x', val: 1.0 },
+                  { label: '1.3x', val: 1.3 },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className={`chip-btn ${Math.abs(selectedMannequin.heightScale - preset.val) < 0.02 ? 'active' : ''}`}
+                    onClick={() =>
+                      updateMannequin(selectedMannequin.id, { heightScale: preset.val })
+                    }
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <StudioSlider
+                label="体幅・体格（細身 ↔ がっちり）"
+                value={selectedMannequin.bodyWidthScale ?? 1}
+                min={0.6}
+                max={1.6}
+                step={0.02}
+                unit="x"
+                onStartDrag={beginSliderDrag}
+                onEndDrag={commitSliderDrag}
+                onChange={(v) =>
+                  updateMannequin(selectedMannequin.id, { bodyWidthScale: v }, false)
+                }
+              />
+
               <StudioSlider
                 label="頭サイズ"
                 value={selectedMannequin.headScale}
-                min={0.7}
-                max={1.5}
+                min={0.5}
+                max={1.8}
                 step={0.02}
                 unit="x"
                 onStartDrag={beginSliderDrag}
                 onEndDrag={commitSliderDrag}
                 onChange={(v) =>
                   updateMannequin(selectedMannequin.id, { headScale: v }, false)
+                }
+              />
+
+              <StudioSlider
+                label="腕の長さ"
+                value={selectedMannequin.armLengthScale ?? 1}
+                min={0.7}
+                max={1.4}
+                step={0.02}
+                unit="x"
+                onStartDrag={beginSliderDrag}
+                onEndDrag={commitSliderDrag}
+                onChange={(v) =>
+                  updateMannequin(selectedMannequin.id, { armLengthScale: v }, false)
+                }
+              />
+
+              <StudioSlider
+                label="脚の長さ"
+                value={selectedMannequin.legLengthScale ?? 1}
+                min={0.7}
+                max={1.4}
+                step={0.02}
+                unit="x"
+                onStartDrag={beginSliderDrag}
+                onEndDrag={commitSliderDrag}
+                onChange={(v) =>
+                  updateMannequin(selectedMannequin.id, { legLengthScale: v }, false)
+                }
+              />
+
+              <StudioSlider
+                label="手サイズ"
+                value={selectedMannequin.handScale ?? 1}
+                min={0.6}
+                max={1.6}
+                step={0.02}
+                unit="x"
+                onStartDrag={beginSliderDrag}
+                onEndDrag={commitSliderDrag}
+                onChange={(v) =>
+                  updateMannequin(selectedMannequin.id, { handScale: v }, false)
                 }
               />
 

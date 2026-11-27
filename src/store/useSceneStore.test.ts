@@ -82,6 +82,47 @@ describe('useSceneStore & exporter math', () => {
     expect(useSceneStore.getState().importSceneJson('{"bad":true}')).toBe(false)
   })
 
+  it('supports variable mannequin sizing, proportions, and backward-compatible JSON import', () => {
+    const mId = useSceneStore.getState().scene.mannequins[0].id
+    useSceneStore.getState().updateMannequin(mId, {
+      heightScale: 1.65,
+      bodyWidthScale: 1.3,
+      headScale: 1.2,
+      armLengthScale: 1.15,
+      legLengthScale: 1.25,
+      handScale: 1.1,
+    })
+
+    const updated = useSceneStore.getState().scene.mannequins[0]
+    expect(updated.heightScale).toBe(1.65)
+    expect(updated.bodyWidthScale).toBe(1.3)
+    expect(updated.armLengthScale).toBe(1.15)
+    expect(updated.legLengthScale).toBe(1.25)
+    expect(updated.handScale).toBe(1.1)
+
+    // Round-trip JSON preserves all proportion fields
+    const exported = useSceneStore.getState().exportSceneJson()
+    useSceneStore.getState().resetScene()
+    expect(useSceneStore.getState().importSceneJson(exported)).toBe(true)
+    const restored = useSceneStore.getState().scene.mannequins[0]
+    expect(restored.heightScale).toBe(1.65)
+    expect(restored.bodyWidthScale).toBe(1.3)
+    expect(restored.legLengthScale).toBe(1.25)
+
+    // Legacy JSON without new proportion fields defaults safely to 1
+    const legacyObj = JSON.parse(exported)
+    delete legacyObj.mannequins[0].bodyWidthScale
+    delete legacyObj.mannequins[0].armLengthScale
+    delete legacyObj.mannequins[0].legLengthScale
+    delete legacyObj.mannequins[0].handScale
+    expect(useSceneStore.getState().importSceneJson(JSON.stringify(legacyObj))).toBe(true)
+    const legacyRestored = useSceneStore.getState().scene.mannequins[0]
+    expect(legacyRestored.bodyWidthScale).toBe(1)
+    expect(legacyRestored.armLengthScale).toBe(1)
+    expect(legacyRestored.legLengthScale).toBe(1)
+    expect(legacyRestored.handScale).toBe(1)
+  })
+
   it('computes exact aspect crop rects and export resolutions', () => {
     const crop = computeAspectCropRect(1200, 800, '1:1', 0.05)
     expect(Math.round(crop.width)).toBe(Math.round(crop.height))

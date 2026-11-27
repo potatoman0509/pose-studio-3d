@@ -163,6 +163,10 @@ export interface MannequinRig {
   bodyType: BodyType
   heightScale: number
   headScale: number
+  bodyWidthScale: number
+  armLengthScale: number
+  legLengthScale: number
+  handScale: number
   root: THREE.Group
   joints: Record<JointId, THREE.Group>
   handSockets: Record<HandSocket, THREE.Group>
@@ -173,6 +177,42 @@ export interface MannequinRig {
   selectableMeshes: THREE.Mesh[]
   proportions: BodyProportions
   dispose: () => void
+}
+
+function computeScaledProportions(data: MannequinData): BodyProportions {
+  const base = BODY_PROPORTIONS[data.bodyType]
+  const w = data.bodyWidthScale ?? 1
+  const arm = data.armLengthScale ?? 1
+  const leg = data.legLengthScale ?? 1
+  const hand = data.handScale ?? 1
+
+  const thighLen = base.thighLen * leg
+  const shinLen = base.shinLen * leg
+  // Adjust pelvis height so feet stay grounded at y = 0 regardless of leg length
+  const pelvisY = base.pelvisY + (thighLen - base.thighLen) + (shinLen - base.shinLen)
+  const limbThick = 1 + (w - 1) * 0.75
+
+  return {
+    ...base,
+    pelvisY,
+    pelvisWidth: base.pelvisWidth * w,
+    pelvisDepth: base.pelvisDepth * w,
+    chestWidth: base.chestWidth * w,
+    chestDepth: base.chestDepth * w,
+    shoulderOffsetX: base.shoulderOffsetX * w,
+    hipOffsetX: base.hipOffsetX * w,
+    upperArmLen: base.upperArmLen * arm,
+    upperArmRadius: base.upperArmRadius * limbThick,
+    forearmLen: base.forearmLen * arm,
+    forearmRadius: base.forearmRadius * limbThick,
+    handLen: base.handLen * hand,
+    handWidth: base.handWidth * hand,
+    thighLen,
+    thighRadius: base.thighRadius * limbThick,
+    shinLen,
+    shinRadius: base.shinRadius * limbThick,
+    footWidth: base.footWidth * limbThick,
+  }
 }
 
 function tagPickable(
@@ -210,7 +250,7 @@ function createJointSphere(radius: number, material: THREE.Material): THREE.Mesh
 }
 
 export function buildMannequinRig(data: MannequinData): MannequinRig {
-  const p = BODY_PROPORTIONS[data.bodyType]
+  const p = computeScaledProportions(data)
   const root = new THREE.Group()
   root.name = `mannequin_${data.id}`
   root.userData = { entityType: 'mannequin', mannequinId: data.id }
@@ -655,6 +695,10 @@ export function buildMannequinRig(data: MannequinData): MannequinRig {
     bodyType: data.bodyType,
     heightScale: data.heightScale,
     headScale: data.headScale,
+    bodyWidthScale: data.bodyWidthScale ?? 1,
+    armLengthScale: data.armLengthScale ?? 1,
+    legLengthScale: data.legLengthScale ?? 1,
+    handScale: data.handScale ?? 1,
     root,
     joints,
     handSockets,
@@ -695,6 +739,7 @@ export function applyMannequinStateToRig(rig: MannequinRig, data: MannequinData)
     data.rotation[1] * DEG2RAD,
     data.rotation[2] * DEG2RAD,
   )
+  rig.heightScale = data.heightScale
   rig.root.scale.setScalar(data.heightScale)
 
   // Update colors

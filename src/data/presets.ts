@@ -503,6 +503,13 @@ export function createUid(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${idCounter.toString(36)}`
 }
 
+export const BODY_BASE_HEIGHT_CM: Record<BodyType, number> = {
+  standard: 170,
+  masculine: 178,
+  feminine: 162,
+  chibi: 115,
+}
+
 export function createMannequin(
   index: number,
   bodyType: BodyType = 'standard',
@@ -519,6 +526,10 @@ export function createMannequin(
     rotation: [0, 0, 0],
     heightScale: 1,
     headScale: 1,
+    bodyWidthScale: 1,
+    armLengthScale: 1,
+    legLengthScale: 1,
+    handScale: 1,
     hipsOffset,
     joints,
     ikEnabled: false,

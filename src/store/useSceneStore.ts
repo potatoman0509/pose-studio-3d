@@ -78,8 +78,30 @@ export function validateSceneDocument(raw: unknown): SceneDocument | null {
         color: typeof m.color === 'string' ? m.color : '#c4c7ce',
         position: isVec3(m.position) ? [...m.position] : [0, 0, 0],
         rotation: isVec3(m.rotation) ? [...m.rotation] : [0, 0, 0],
-        heightScale: typeof m.heightScale === 'number' && Number.isFinite(m.heightScale) ? m.heightScale : 1,
-        headScale: typeof m.headScale === 'number' && Number.isFinite(m.headScale) ? m.headScale : 1,
+        heightScale:
+          typeof m.heightScale === 'number' && Number.isFinite(m.heightScale)
+            ? Math.max(0.25, Math.min(3, m.heightScale))
+            : 1,
+        headScale:
+          typeof m.headScale === 'number' && Number.isFinite(m.headScale)
+            ? Math.max(0.5, Math.min(1.8, m.headScale))
+            : 1,
+        bodyWidthScale:
+          typeof m.bodyWidthScale === 'number' && Number.isFinite(m.bodyWidthScale)
+            ? Math.max(0.6, Math.min(1.6, m.bodyWidthScale))
+            : 1,
+        armLengthScale:
+          typeof m.armLengthScale === 'number' && Number.isFinite(m.armLengthScale)
+            ? Math.max(0.7, Math.min(1.4, m.armLengthScale))
+            : 1,
+        legLengthScale:
+          typeof m.legLengthScale === 'number' && Number.isFinite(m.legLengthScale)
+            ? Math.max(0.7, Math.min(1.4, m.legLengthScale))
+            : 1,
+        handScale:
+          typeof m.handScale === 'number' && Number.isFinite(m.handScale)
+            ? Math.max(0.6, Math.min(1.6, m.handScale))
+            : 1,
         hipsOffset: isVec3(m.hipsOffset) ? [...m.hipsOffset] : [0, 0, 0],
         joints: zero,
         ikEnabled: Boolean(m.ikEnabled),

@@ -55,6 +55,10 @@ export interface MannequinData {
   rotation: Vec3 // Euler degrees [rx, ry, rz]
   heightScale: number
   headScale: number
+  bodyWidthScale: number
+  armLengthScale: number
+  legLengthScale: number
+  handScale: number
   hipsOffset: Vec3 // Local pelvis offset for crouching/jumping/sitting
   joints: JointPoseMap
   ikEnabled: boolean

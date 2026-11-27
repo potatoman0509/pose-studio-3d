@@ -48,6 +48,7 @@ export class ViewportEngine {
   private pointerDownPos = new THREE.Vector2()
   private isDraggingGizmo = false
   private dragStartSnapshot: SceneDocument | null = null
+  private dragStartMannequinScale = 1
   private lastCameraSyncVersion = -1
   private highlightedMeshes: THREE.Mesh[] = []
 
@@ -154,9 +155,11 @@ export class ViewportEngine {
       this.isDraggingGizmo = dragging
       this.orbit.enabled = !dragging
       if (dragging) {
-        this.dragStartSnapshot = JSON.parse(
-          JSON.stringify(useSceneStore.getState().scene),
-        ) as SceneDocument
+        const state = useSceneStore.getState()
+        this.dragStartSnapshot = JSON.parse(JSON.stringify(state.scene)) as SceneDocument
+        if (this.transform.object) {
+          this.dragStartMannequinScale = this.transform.object.scale.y || 1
+        }
       } else if (this.dragStartSnapshot) {
         useSceneStore.getState().pushHistorySnapshot(this.dragStartSnapshot)
         this.dragStartSnapshot = null
@@ -245,7 +248,11 @@ export class ViewportEngine {
       const needsRebuild =
         !rig ||
         rig.bodyType !== mData.bodyType ||
-        Math.abs(rig.headScale - mData.headScale) > 1e-4
+        Math.abs(rig.headScale - mData.headScale) > 1e-4 ||
+        Math.abs(rig.bodyWidthScale - (mData.bodyWidthScale ?? 1)) > 1e-4 ||
+        Math.abs(rig.armLengthScale - (mData.armLengthScale ?? 1)) > 1e-4 ||
+        Math.abs(rig.legLengthScale - (mData.legLengthScale ?? 1)) > 1e-4 ||
+        Math.abs(rig.handScale - (mData.handScale ?? 1)) > 1e-4
 
       if (needsRebuild) {
         if (rig) {
@@ -390,10 +397,17 @@ export class ViewportEngine {
         this.transform.detach()
         return
       }
-      const joint = rig.joints[selection.jointId]
       if (mode === 'select' || mode === 'ik') {
         this.transform.detach()
+      } else if (mode === 'scale') {
+        // In Scale mode, attach scale gizmo directly to the mannequin root for intuitive resizing
+        this.transform.setMode('scale')
+        this.transform.setSpace('local')
+        if (this.transform.object !== rig.root) {
+          this.transform.attach(rig.root)
+        }
       } else {
+        const joint = rig.joints[selection.jointId]
         // Joints rotate cleanly in local space; hips also supports translate when mode === 'translate'
         const effectiveMode =
           mode === 'translate' && selection.jointId === 'hips' ? 'translate' : 'rotate'
@@ -415,9 +429,8 @@ export class ViewportEngine {
       if (mode === 'select' || mode === 'ik') {
         this.transform.detach()
       } else {
-        const effectiveMode = mode === 'scale' ? 'translate' : mode
-        this.transform.setMode(effectiveMode)
-        this.transform.setSpace(effectiveMode === 'rotate' ? 'local' : 'world')
+        this.transform.setMode(mode)
+        this.transform.setSpace(mode === 'translate' ? 'world' : 'local')
         if (this.transform.object !== rig.root) {
           this.transform.attach(rig.root)
         }
@@ -460,6 +473,28 @@ export class ViewportEngine {
       if (!rig) return
       const solved = solveLimbIKForRig(rig, sel.handleId, obj.position.clone())
       store.setMultipleJointRotations(sel.mannequinId, solved, false)
+      return
+    }
+
+    // Uniformly resize mannequin when using the 3D Scale gizmo (prevents child joint shearing)
+    if (
+      this.transform.mode === 'scale' &&
+      (sel.kind === 'mannequin' || sel.kind === 'joint')
+    ) {
+      const base = this.dragStartMannequinScale || 1
+      const candidates = [obj.scale.x, obj.scale.y, obj.scale.z]
+      let dominant = obj.scale.y
+      let maxDelta = -1
+      for (const c of candidates) {
+        const d = Math.abs(c - base)
+        if (d > maxDelta) {
+          maxDelta = d
+          dominant = c
+        }
+      }
+      const nextScale = Math.max(0.25, Math.min(3, round3(dominant)))
+      obj.scale.setScalar(nextScale)
+      store.updateMannequin(sel.mannequinId, { heightScale: nextScale }, false)
       return
     }
 
@@ -587,8 +622,8 @@ export class ViewportEngine {
       store.setSelection({ kind: 'prop', propId: hitData.propId })
       if (store.transformMode === 'ik') store.setTransformMode('translate')
     } else if (hitData.entityType === 'joint' && hitData.mannequinId && hitData.jointId) {
-      // Shift+Click selects whole mannequin root; normal click selects clicked joint
-      if (e.shiftKey) {
+      // Shift+Click or Scale mode selects whole mannequin root; normal click selects clicked joint
+      if (e.shiftKey || store.transformMode === 'scale') {
         store.setSelection({ kind: 'mannequin', mannequinId: hitData.mannequinId })
       } else {
         store.setSelection({
@@ -596,7 +631,7 @@ export class ViewportEngine {
           mannequinId: hitData.mannequinId,
           jointId: hitData.jointId,
         })
-        if (store.transformMode === 'select' || store.transformMode === 'scale') {
+        if (store.transformMode === 'select') {
           store.setTransformMode('rotate')
         }
       }
