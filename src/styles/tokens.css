@@ -1,0 +1,47 @@
+:root {
+  /* Dark Studio Charcoal Palette */
+  --bg-canvas: #111216;
+  --bg-panel: #17191f;
+  --bg-surface: #1f222a;
+  --bg-surface-hover: #272b35;
+  --bg-surface-active: #2e3340;
+  --bg-input: #13151a;
+
+  /* Hairlines */
+  --border-subtle: #262a34;
+  --border-strong: #353b48;
+
+  /* Typography */
+  --text-primary: #eceef2;
+  --text-secondary: #9ba3b2;
+  --text-muted: #6c7484;
+
+  /* Functional Studio Accents (No purple / no neon glow) */
+  --accent-primary: #38bdf8;
+  --accent-primary-dim: rgba(56, 189, 248, 0.14);
+  --accent-primary-hover: #56c8fa;
+  --accent-ik: #f59e0b;
+  --accent-ik-dim: rgba(245, 158, 11, 0.15);
+  --accent-danger: #ef4444;
+  --accent-danger-dim: rgba(239, 68, 68, 0.15);
+
+  /* Axis Colors */
+  --axis-x: #f87171;
+  --axis-y: #4ade80;
+  --axis-z: #60a5fa;
+
+  /* Radii & Spacing */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --topbar-height: 46px;
+  --sidebar-left-width: 256px;
+  --sidebar-right-width: 304px;
+
+  --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --transition-fast: 120ms ease;
+  --transition-panel: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
