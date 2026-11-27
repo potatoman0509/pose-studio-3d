@@ -903,3 +903,238 @@ input[type='range'].studio-slider::-webkit-slider-thumb:hover {
     display: none;
   }
 }
+
+/* ==========================================
+   Mobile Portrait Layout (<= 768px)
+   ========================================== */
+.brand-mobile {
+  padding-right: 4px;
+  border-right: none;
+}
+
+.sheet-handle-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 7px 0 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sheet-grab-pill {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.sheet-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Mobile floating camera pills at top-right of viewport */
+.mobile-cam-bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 22, 28, 0.82);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+}
+
+/* Mobile floating transform mode pill bar above bottom dock */
+.mobile-mode-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  max-width: calc(100% - 16px);
+  border-radius: 10px;
+  background: rgba(21, 24, 30, 0.92);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.mobile-mode-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 54px;
+  height: 42px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mobile-mode-btn.active {
+  background: var(--bg-surface-active);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.mobile-mode-btn.active-ik {
+  background: var(--accent-ik-dim);
+  color: var(--accent-ik);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+/* Mobile Bottom Navigation Dock */
+.mobile-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-subtle);
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  z-index: 35;
+  flex-shrink: 0;
+}
+
+.dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 48px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.dock-btn.active {
+  background: var(--accent-primary-dim);
+  color: var(--accent-primary);
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    height: calc(46px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+  }
+
+  .brand-title {
+    display: block;
+    font-size: 13px;
+  }
+
+  .sidebar.mobile-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 46dvh;
+    max-height: 76dvh;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    z-index: 28;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms ease;
+    transform: translateY(0);
+  }
+
+  .sidebar.mobile-sheet.expanded {
+    height: 70dvh;
+  }
+
+  .sidebar.mobile-sheet.collapsed {
+    width: 100%;
+    height: 0;
+    border-top: none;
+    box-shadow: none;
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+
+  .sidebar.mobile-sheet .sidebar-scroll {
+    padding: 10px 14px 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Larger touch-friendly controls on mobile */
+  .tool-btn.icon-only {
+    width: 34px;
+    height: 34px;
+  }
+
+  .btn-primary {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .chip-btn,
+  .joint-pill,
+  .btn-secondary {
+    min-height: 34px;
+    font-size: 12px;
+  }
+
+  .text-input,
+  .select-input {
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .num-input {
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .mini-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tab-btn {
+    padding: 9px 6px 8px;
+    font-size: 12px;
+  }
+
+  input[type='range'].studio-slider {
+    height: 6px;
+  }
+
+  input[type='range'].studio-slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+  }
+
+  .export-popover {
+    width: min(260px, calc(100vw - 20px));
+    right: -4px;
+  }
+
+  .toast {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 28px);
+    text-align: center;
+  }
+}
+

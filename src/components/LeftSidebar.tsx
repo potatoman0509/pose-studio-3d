@@ -1,5 +1,7 @@
 import {
   Box,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Eye,
   EyeOff,
@@ -7,6 +9,7 @@ import {
   Trash2,
   UserPlus,
   UserRound,
+  X,
 } from 'lucide-react'
 import { useState } from 'react'
 import { BODY_TYPE_LABELS, PROP_CATALOG } from '../data/presets'
@@ -15,9 +18,19 @@ import type { BodyType } from '../types/scene'
 
 interface LeftSidebarProps {
   open: boolean
+  isMobile?: boolean
+  expanded?: boolean
+  onToggleExpand?: () => void
+  onClose?: () => void
 }
 
-export function LeftSidebar({ open }: LeftSidebarProps) {
+export function LeftSidebar({
+  open,
+  isMobile = false,
+  expanded = false,
+  onToggleExpand,
+  onClose,
+}: LeftSidebarProps) {
   const mannequins = useSceneStore((s) => s.scene.mannequins)
   const props = useSceneStore((s) => s.scene.props)
   const selection = useSceneStore((s) => s.selection)
@@ -38,9 +51,37 @@ export function LeftSidebar({ open }: LeftSidebarProps) {
   const unattachedProps = props.filter((p) => !p.attachedTo)
 
   return (
-    <aside className={`sidebar sidebar-left ${open ? '' : 'collapsed'}`} aria-label="シーン構成">
+    <aside
+      className={`sidebar sidebar-left ${open ? '' : 'collapsed'} ${isMobile ? 'mobile-sheet' : ''} ${expanded ? 'expanded' : ''}`}
+      aria-label="シーン構成"
+    >
+      {isMobile && (
+        <div className="sheet-handle-bar" onClick={onToggleExpand}>
+          <span className="sheet-grab-pill" />
+        </div>
+      )}
       <div className="sidebar-header">
         <span className="sidebar-title">シーン / 追加</span>
+        {isMobile && (
+          <div className="sheet-header-actions">
+            <button
+              type="button"
+              className="mini-icon-btn"
+              onClick={onToggleExpand}
+              title={expanded ? '半画面に戻す' : 'パネルを広げる'}
+            >
+              {expanded ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            </button>
+            <button
+              type="button"
+              className="mini-icon-btn"
+              onClick={onClose}
+              title="閉じる"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="sidebar-scroll">

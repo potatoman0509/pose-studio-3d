@@ -570,27 +570,30 @@ export const useSceneStore = create<SceneStore>((set, get) => ({
 
   setCameraPresetView: (view) =>
     set((state) => {
+      const isPortrait =
+        typeof window !== 'undefined' && window.innerHeight > window.innerWidth
+      const s = isPortrait ? 1.38 : 1
       const target: Vec3 = [0, 0.88, 0]
-      let position: Vec3 = [1.85, 1.35, 3.85]
+      let position: Vec3 = [1.85 * s, 0.88 + 0.47 * s, 3.85 * s]
       switch (view) {
         case 'front':
-          position = [0, 0.95, 4.15]
+          position = [0, 0.95, 4.15 * s]
           break
         case 'back':
-          position = [0, 0.95, -4.15]
+          position = [0, 0.95, -4.15 * s]
           break
         case 'left':
-          position = [4.15, 0.95, 0]
+          position = [4.15 * s, 0.95, 0]
           break
         case 'right':
-          position = [-4.15, 0.95, 0]
+          position = [-4.15 * s, 0.95, 0]
           break
         case 'top':
-          position = [0, 4.6, 0.01]
+          position = [0, 4.6 * s, 0.01]
           break
         case 'reset':
         default:
-          position = [1.85, 1.35, 3.85]
+          position = [1.85 * s, 0.88 + 0.47 * s, 3.85 * s]
           break
       }
       return {

@@ -542,6 +542,10 @@ export function createProp(kind: PropKind, index: number): PropData {
 }
 
 export function createDefaultScene(): SceneDocument {
+  const isPortrait =
+    typeof window !== 'undefined' && window.innerHeight > window.innerWidth
+  const distScale = isPortrait ? 1.38 : 1
+
   return {
     version: 1,
     mannequins: [createMannequin(1, 'standard', [0, 0, 0])],
@@ -549,7 +553,7 @@ export function createDefaultScene(): SceneDocument {
     camera: {
       aspectRatio: '3:4',
       focalLengthMm: 50,
-      position: [1.85, 1.35, 3.85],
+      position: [1.85 * distScale, 0.88 + (1.35 - 0.88) * distScale, 3.85 * distScale],
       target: [0, 0.88, 0],
     },
     light: {

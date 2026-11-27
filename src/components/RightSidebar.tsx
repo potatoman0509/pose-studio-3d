@@ -1,11 +1,14 @@
 import {
   Camera,
+  ChevronDown,
+  ChevronUp,
   FlipHorizontal2,
   Hand,
   Link2,
   Magnet,
   RotateCcw,
   Sun,
+  X,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import {
@@ -38,11 +41,16 @@ import type {
   Vec3,
 } from '../types/scene'
 
+export type InspectorTab = 'basic' | 'pose' | 'fingers' | 'prop' | 'env'
+
 interface RightSidebarProps {
   open: boolean
+  isMobile?: boolean
+  expanded?: boolean
+  requestedTab?: { tab: InspectorTab; seq: number } | null
+  onToggleExpand?: () => void
+  onClose?: () => void
 }
-
-type InspectorTab = 'basic' | 'pose' | 'fingers' | 'prop' | 'env'
 
 function getSelectionKey(selection: SelectionTarget): string {
   if (!selection) return 'none'
@@ -151,7 +159,14 @@ function StudioSlider({
   )
 }
 
-export function RightSidebar({ open }: RightSidebarProps) {
+export function RightSidebar({
+  open,
+  isMobile = false,
+  expanded = false,
+  requestedTab = null,
+  onToggleExpand,
+  onClose,
+}: RightSidebarProps) {
   const scene = useSceneStore((s) => s.scene)
   const selection = useSceneStore((s) => s.selection)
   const setSelection = useSceneStore((s) => s.setSelection)
@@ -171,7 +186,7 @@ export function RightSidebar({ open }: RightSidebarProps) {
   const setCameraPresetView = useSceneStore((s) => s.setCameraPresetView)
   const updateLight = useSceneStore((s) => s.updateLight)
 
-  const selKey = getSelectionKey(selection)
+  const selKey = `${getSelectionKey(selection)}#${requestedTab?.seq ?? 0}`
   const [tabOverride, setTabOverride] = useState<{ key: string; tab: InspectorTab }>({
     key: selKey,
     tab: 'pose',
@@ -199,7 +214,9 @@ export function RightSidebar({ open }: RightSidebarProps) {
   const tab: InspectorTab =
     tabOverride.key === selKey
       ? tabOverride.tab
-      : getDefaultTabForSelection(selection, tabOverride.tab)
+      : requestedTab
+        ? requestedTab.tab
+        : getDefaultTabForSelection(selection, tabOverride.tab)
 
   const fingerSide: HandSide =
     fingerSideOverride.key === selKey
@@ -245,7 +262,15 @@ export function RightSidebar({ open }: RightSidebarProps) {
     : availableTabs[0].id
 
   return (
-    <aside className={`sidebar sidebar-right ${open ? '' : 'collapsed'}`} aria-label="インスペクタ">
+    <aside
+      className={`sidebar sidebar-right ${open ? '' : 'collapsed'} ${isMobile ? 'mobile-sheet' : ''} ${expanded ? 'expanded' : ''}`}
+      aria-label="インスペクタ"
+    >
+      {isMobile && (
+        <div className="sheet-handle-bar" onClick={onToggleExpand}>
+          <span className="sheet-grab-pill" />
+        </div>
+      )}
       <div className="tabs-bar" role="tablist">
         {availableTabs.map((t) => (
           <button
@@ -260,6 +285,26 @@ export function RightSidebar({ open }: RightSidebarProps) {
             {t.label}
           </button>
         ))}
+        {isMobile && (
+          <div className="sheet-header-actions" style={{ paddingRight: 4 }}>
+            <button
+              type="button"
+              className="mini-icon-btn"
+              onClick={onToggleExpand}
+              title={expanded ? '半画面に戻す' : 'パネルを広げる'}
+            >
+              {expanded ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            </button>
+            <button
+              type="button"
+              className="mini-icon-btn"
+              onClick={onClose}
+              title="閉じる"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="sidebar-scroll">

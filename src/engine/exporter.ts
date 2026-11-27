@@ -9,6 +9,10 @@ export interface CropFrameRect {
   height: number
 }
 
+export function getCropPaddingFraction(viewW: number): number {
+  return viewW < 640 ? 0.03 : 0.05
+}
+
 /**
  * Computes the exact centered crop rectangle inside a viewport of (viewW × viewH)
  * for a given aspect ratio, matching AspectGuideOverlay pixel-for-pixel.
@@ -17,7 +21,7 @@ export function computeAspectCropRect(
   viewW: number,
   viewH: number,
   aspectRatio: AspectRatioId,
-  paddingFraction = 0.05,
+  paddingFraction = getCropPaddingFraction(viewW),
 ): CropFrameRect {
   const spec = ASPECT_RATIO_OPTIONS.find((a) => a.id === aspectRatio)
   if (!spec || spec.ratio === null || viewW <= 0 || viewH <= 0) {

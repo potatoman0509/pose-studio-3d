@@ -72,6 +72,7 @@ export class ViewportEngine {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.05
+    this.renderer.domElement.style.touchAction = 'none'
     container.appendChild(this.renderer.domElement)
 
     this.scene = new THREE.Scene()
@@ -144,7 +145,7 @@ export class ViewportEngine {
 
     // TransformControls
     this.transform = new TransformControls(this.camera, this.renderer.domElement)
-    this.transform.setSize(0.75)
+    this.transform.setSize(width < 640 ? 0.95 : 0.75)
     this.transformHelper = this.transform.getHelper()
     this.scene.add(this.transformHelper)
 
@@ -189,6 +190,7 @@ export class ViewportEngine {
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(width, height)
+    this.transform.setSize(width < 640 ? 0.95 : 0.75)
   }
 
   private syncFromStore(): void {
